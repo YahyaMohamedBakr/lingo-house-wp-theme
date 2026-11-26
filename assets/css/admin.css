@@ -1,0 +1,120 @@
+/* Admin styles for Lingo House Theme Options, Seeder & Leads Inbox */
+.lh-admin-wrap {
+  max-width: 980px;
+  margin-top: 20px;
+}
+
+.lh-admin-header {
+  background: linear-gradient(135deg, #0b192c 0%, #0b4298 100%);
+  color: #ffffff;
+  padding: 24px 28px;
+  border-radius: 10px;
+  margin-bottom: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.lh-admin-header h1 {
+  color: #ffffff;
+  margin: 0 0 6px;
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.lh-admin-header p {
+  color: #dbeafe;
+  margin: 0;
+  font-size: 13px;
+}
+
+.lh-admin-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.lh-stat-card {
+  background: #ffffff;
+  border: 1px solid #dcdcde;
+  border-radius: 8px;
+  padding: 16px 20px;
+}
+
+.lh-stat-card span {
+  display: block;
+  font-size: 12px;
+  color: #646970;
+  margin-bottom: 4px;
+}
+
+.lh-stat-card strong {
+  font-size: 24px;
+  color: #0b4298;
+}
+
+.lh-admin-card {
+  background: #ffffff;
+  border: 1px solid #dcdcde;
+  border-radius: 8px;
+  padding: 22px 24px;
+  margin-bottom: 20px;
+}
+
+.lh-admin-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 14px;
+}
+
+.lh-lead-badge {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.lh-lead-badge--new {
+  background: #fef3c7;
+  color: #92400e;
+  border: 1px solid #fcd34d;
+}
+
+.lh-lead-badge--read {
+  background: #f1f5f9;
+  color: #475569;
+  border: 1px solid #cbd5e1;
+}
+
+.lh-lead-source {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 600;
+  background: #eff6ff;
+  color: #1e40af;
+}
+
+.lh-lead-meta-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.lh-lead-meta-table th,
+.lh-lead-meta-table td {
+  padding: 10px 12px;
+  border-bottom: 1px solid #f0f0f1;
+  text-align: left;
+}
+
+.lh-lead-meta-table th {
+  width: 210px;
+  color: #3c434a;
+  font-weight: 600;
+}

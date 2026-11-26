@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 52" width="220" height="52" role="img" aria-label="Lingo House">
+  <!-- Cobalt Brand Emblem derived from logo.jpeg (signal 'o' + gold core + waves) -->
+  <rect x="2" y="4" width="44" height="44" rx="11" fill="#0B4298"/>
+  <!-- Outer wave arcs -->
+  <path d="M29 14.5a11.5 11.5 0 0 1 8.5 8.5" fill="none" stroke="#FFFFFF" stroke-opacity="0.45" stroke-width="1.6" stroke-linecap="round"/>
+  <path d="M27.5 18a8 8 0 0 1 6.5 6.5" fill="none" stroke="#FFFFFF" stroke-opacity="0.78" stroke-width="1.6" stroke-linecap="round"/>
+  <!-- White 'o' ring -->
+  <circle cx="22.5" cy="27.5" r="8.2" fill="none" stroke="#FFFFFF" stroke-width="4.2"/>
+  <!-- Gold Signal Dot -->
+  <circle cx="22.5" cy="27.5" r="3.4" fill="#F7C618"/>
+
+  <!-- Wordmark: Lingo House (Crisp Executive Typographic Lockup, no Academy tagline) -->
+  <text x="58" y="25" font-family="'Plus Jakarta Sans', system-ui, -apple-system, sans-serif" font-size="19" font-weight="800" letter-spacing="-0.03em" fill="#0B192C">Lingo</text>
+  <text x="58" y="43" font-family="'Plus Jakarta Sans', system-ui, -apple-system, sans-serif" font-size="16" font-weight="600" letter-spacing="-0.02em" fill="#0B4298">House</text>
+</svg>
