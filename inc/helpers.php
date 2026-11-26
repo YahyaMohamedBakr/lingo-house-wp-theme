@@ -10,61 +10,168 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Safe fallback wrappers in case ACF Pro is temporarily inactive.
+ * Map every ACF field key (field_lh_*) to its clean storage name.
+ * Ensures 100% parity whether ACF PRO, ACF Free, or native WordPress fallback runs.
+ *
+ * @return array<string,string>
  */
-if ( ! function_exists( 'get_field' ) ) {
-	function get_field( $selector, $post_id = false, $format_value = true ) {
-		if ( ! $post_id ) {
-			$post_id = get_the_ID();
-		}
-		if ( in_array( $post_id, array( 'option', 'options', LINGOHOUSE_OPTIONS_ID ), true ) ) {
-			$prefix = ( LINGOHOUSE_OPTIONS_ID === $post_id ) ? LINGOHOUSE_OPTIONS_ID . '_' : 'options_';
-			return get_option( $prefix . $selector, '' );
-		}
-		return get_post_meta( (int) $post_id, $selector, true );
-	}
-}
+function lh_field_key_map() {
+	return array(
+		// Theme Options
+		'field_lh_logo_dark'                => 'logo_dark',
+		'field_lh_logo_light'               => 'logo_light',
+		'field_lh_site_favicon'             => 'site_favicon',
+		'field_lh_header_cta_text'          => 'header_cta_text',
+		'field_lh_header_cta_url'           => 'header_cta_url',
+		'field_lh_header_mobile_menu_label' => 'header_mobile_menu_label',
+		'field_lh_booking_calendly_url'     => 'booking_calendly_url',
+		'field_lh_booking_custom_embed'     => 'booking_custom_embed',
+		'field_lh_booking_gate_title'       => 'booking_gate_title',
+		'field_lh_booking_gate_text'        => 'booking_gate_text',
+		'field_lh_booking_gate_btn_label'   => 'booking_gate_btn_label',
+		'field_lh_booking_placeholder_note' => 'booking_placeholder_note',
+		'field_lh_lead_recipient_email'     => 'lead_recipient_email',
+		'field_lh_privacy_notice_form_text' => 'privacy_notice_form_text',
+		'field_lh_msg_hero_success'         => 'msg_hero_success',
+		'field_lh_msg_booking_success'      => 'msg_booking_success',
+		'field_lh_msg_sending'              => 'msg_sending',
+		'field_lh_msg_error_email'          => 'msg_error_email',
+		'field_lh_msg_error_fields'         => 'msg_error_fields',
+		'field_lh_msg_error_network'        => 'msg_error_network',
+		'field_lh_footer_company_tagline'   => 'footer_company_tagline',
+		'field_lh_footer_copyright'         => 'footer_copyright',
+		'field_lh_legal_company_name'       => 'legal_company_name',
+		'field_lh_legal_address'            => 'legal_address',
+		'field_lh_legal_representative'     => 'legal_representative',
+		'field_lh_legal_register_info'      => 'legal_register_info',
+		'field_lh_contact_email'            => 'contact_email',
+		'field_lh_contact_phone'            => 'contact_phone',
+		'field_lh_seo_meta_description'     => 'seo_meta_description',
 
-if ( ! function_exists( 'have_rows' ) ) {
-	function have_rows( $selector, $post_id = false ) {
-		return false;
-	}
-}
+		// Legal Page Fields
+		'field_lh_legal_page_badge'         => 'legal_page_badge',
+		'field_lh_legal_last_updated'       => 'legal_last_updated',
 
-if ( ! function_exists( 'the_row' ) ) {
-	function the_row() {
-		return false;
-	}
-}
+		// Front Page Scalars
+		'field_lh_hero_badge'               => 'hero_badge',
+		'field_lh_hero_title'               => 'hero_title',
+		'field_lh_hero_subtitle'            => 'hero_subtitle',
+		'field_lh_hero_email_label'         => 'hero_email_label',
+		'field_lh_hero_email_placeholder'   => 'hero_email_placeholder',
+		'field_lh_hero_cta_text'            => 'hero_cta_text',
+		'field_lh_comp_title'               => 'comp_title',
+		'field_lh_comp_col_left'            => 'comp_col_left',
+		'field_lh_comp_col_right'           => 'comp_col_right',
+		'field_lh_roi_title'                => 'roi_title',
+		'field_lh_roi_slider_label'         => 'roi_slider_label',
+		'field_lh_roi_min_fte'              => 'roi_min_fte',
+		'field_lh_roi_max_fte'              => 'roi_max_fte',
+		'field_lh_roi_default_fte'          => 'roi_default_fte',
+		'field_lh_roi_unit_singular'        => 'roi_unit_singular',
+		'field_lh_roi_unit_plural'          => 'roi_unit_plural',
+		'field_lh_roi_mode_label'           => 'roi_mode_label',
+		'field_lh_roi_result_label'         => 'roi_result_label',
+		'field_lh_roi_result_value'         => 'roi_result_value',
+		'field_lh_roi_result_subtext'       => 'roi_result_subtext',
+		'field_lh_roi_cta_text'             => 'roi_cta_text',
+		'field_lh_usecases_title'           => 'usecases_title',
+		'field_lh_compliance_title'         => 'compliance_title',
+		'field_lh_tools_title'              => 'tools_title',
+		'field_lh_onboarding_title'         => 'onboarding_title',
+		'field_lh_cta_title'                => 'cta_title',
+		'field_lh_cta_subtext'              => 'cta_subtext',
+		'field_lh_form_alt_heading'         => 'form_alt_heading',
+		'field_lh_form_label_name'          => 'form_label_name',
+		'field_lh_form_label_company'       => 'form_label_company',
+		'field_lh_form_label_contact'       => 'form_label_contact',
+		'field_lh_form_btn_text'            => 'form_btn_text',
 
-if ( ! function_exists( 'get_sub_field' ) ) {
-	function get_sub_field( $selector ) {
-		return '';
-	}
-}
-
-if ( ! function_exists( 'update_field' ) ) {
-	function update_field( $selector, $value, $post_id = false ) {
-		if ( in_array( $post_id, array( 'option', 'options', LINGOHOUSE_OPTIONS_ID ), true ) ) {
-			$prefix = ( LINGOHOUSE_OPTIONS_ID === $post_id ) ? LINGOHOUSE_OPTIONS_ID . '_' : 'options_';
-			return update_option( $prefix . $selector, $value );
-		}
-		return update_post_meta( (int) $post_id, $selector, $value );
-	}
+		// Front Page Repeaters & Subfields
+		'field_lh_hero_micro_trust'         => 'hero_micro_trust',
+		'field_lh_hero_micro_trust_text'    => 'item_text',
+		'field_lh_trust_bar_items'          => 'trust_bar_items',
+		'field_lh_trust_icon'               => 'icon',
+		'field_lh_trust_title'              => 'title',
+		'field_lh_trust_text'               => 'text',
+		'field_lh_comp_rows'                => 'comp_rows',
+		'field_lh_comp_challenge'           => 'challenge_text',
+		'field_lh_comp_solution'            => 'solution_text',
+		'field_lh_roi_modes'                => 'roi_modes',
+		'field_lh_roi_mode_text'            => 'mode_label',
+		'field_lh_usecases_items'           => 'usecases_items',
+		'field_lh_usecase_icon'             => 'icon',
+		'field_lh_usecase_title'            => 'card_title',
+		'field_lh_usecase_bullets'          => 'bullets',
+		'field_lh_usecase_bullet_text'      => 'bullet_text',
+		'field_lh_compliance_items'         => 'compliance_items',
+		'field_lh_comp_item_icon'           => 'icon',
+		'field_lh_comp_item_title'          => 'col_title',
+		'field_lh_comp_item_text'           => 'col_text',
+		'field_lh_tools_items'              => 'tools_items',
+		'field_lh_tool_name'                => 'tool_name',
+		'field_lh_tool_svg_slug'            => 'tool_svg_slug',
+		'field_lh_tool_logo_image'          => 'tool_logo_image',
+		'field_lh_onboarding_steps'         => 'onboarding_steps',
+		'field_lh_step_number'              => 'step_number',
+		'field_lh_step_title'               => 'step_title',
+		'field_lh_step_text'                => 'step_text',
+	);
 }
 
 /**
- * Read a Theme Option from the dedicated Lingo House ACF options storage target.
+ * Convert field_lh_* key to clean field name when possible.
+ *
+ * @param string $selector Key or field name.
+ * @return string
+ */
+function lh_field_key_to_name( $selector ) {
+	$map = lh_field_key_map();
+	return isset( $map[ $selector ] ) ? $map[ $selector ] : $selector;
+}
+
+/**
+ * Recursively convert repeater field_lh_* subkeys into clean field names for fallback storage.
+ *
+ * @param mixed $value Raw value.
+ * @return mixed
+ */
+function lh_normalize_fallback_value( $value ) {
+	if ( ! is_array( $value ) ) {
+		return $value;
+	}
+	$map = lh_field_key_map();
+	$out = array();
+	foreach ( $value as $k => $v ) {
+		$clean_key         = is_string( $k ) && isset( $map[ $k ] ) ? $map[ $k ] : $k;
+		$out[ $clean_key ] = lh_normalize_fallback_value( $v );
+	}
+	return $out;
+}
+
+/**
+ * Read a Theme Option from the dedicated Lingo House ACF options storage target
+ * with automatic fallback when ACF PRO is unavailable.
  *
  * @param string $key     Field name.
  * @param mixed  $default Default value if empty.
  * @return mixed
  */
 function lh_option( $key, $default = '' ) {
-	$val = get_field( $key, LINGOHOUSE_OPTIONS_ID );
-	if ( null === $val || '' === $val || false === $val || ( is_array( $val ) && empty( $val ) ) ) {
-		$val = get_field( $key, 'option' );
+	$val = null;
+	if ( function_exists( 'acf_is_pro' ) && acf_is_pro() && function_exists( 'get_field' ) ) {
+		$val = get_field( $key, LINGOHOUSE_OPTIONS_ID );
+		if ( null === $val || '' === $val || false === $val || ( is_array( $val ) && empty( $val ) ) ) {
+			$val = get_field( $key, 'option' );
+		}
 	}
+
+	if ( null === $val || '' === $val || false === $val || ( is_array( $val ) && empty( $val ) ) ) {
+		$val = get_option( 'lh_fallback_opt_' . $key, '' );
+	}
+	if ( null === $val || '' === $val || false === $val || ( is_array( $val ) && empty( $val ) ) ) {
+		$val = get_option( LINGOHOUSE_OPTIONS_ID . '_' . $key, '' );
+	}
+
 	if ( null !== $val && '' !== $val && false !== $val && ( ! is_array( $val ) || ! empty( $val ) ) ) {
 		return $val;
 	}
@@ -75,7 +182,7 @@ function lh_option( $key, $default = '' ) {
 }
 
 /**
- * Read a Front Page / Post ACF field with automatic fallback to Theme Options and default.
+ * Read a Front Page / Post ACF field with automatic fallback to native meta and Theme Options.
  *
  * @param string   $key     Field name.
  * @param mixed    $default Default value if unset.
@@ -90,7 +197,20 @@ function lh_field( $key, $default = '', $post_id = null ) {
 		}
 	}
 
-	$val = $post_id ? get_field( $key, $post_id ) : null;
+	$val = null;
+	if ( $post_id && function_exists( 'acf_is_pro' ) && acf_is_pro() && function_exists( 'get_field' ) ) {
+		$val = get_field( $key, $post_id );
+	}
+
+	if ( null === $val || '' === $val || false === $val || ( is_array( $val ) && empty( $val ) ) ) {
+		$val = $post_id ? get_post_meta( (int) $post_id, '_lh_fallback_' . $key, true ) : '';
+	}
+	if ( null === $val || '' === $val || false === $val || ( is_array( $val ) && empty( $val ) ) ) {
+		if ( $post_id && function_exists( 'get_field' ) ) {
+			$val = get_field( $key, $post_id );
+		}
+	}
+
 	if ( null !== $val && '' !== $val && false !== $val && ( ! is_array( $val ) || ! empty( $val ) ) ) {
 		return $val;
 	}

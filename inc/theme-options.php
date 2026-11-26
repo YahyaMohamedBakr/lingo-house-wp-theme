@@ -88,8 +88,14 @@ function lingohouse_render_seeder_admin_page() {
 	$front_id    = (int) get_option( 'page_on_front' );
 	$pages_count = wp_count_posts( 'page' )->publish ?? 0;
 	$leads_count = wp_count_posts( 'lh_lead' )->publish ?? 0;
+	$has_acf_pro = ( function_exists( 'acf_is_pro' ) && acf_is_pro() );
 	?>
 	<div class="wrap lh-admin-wrap">
+		<?php if ( ! $has_acf_pro ) : ?>
+			<div class="notice notice-warning">
+				<p><strong>Hinweis:</strong> <code>Advanced Custom Fields PRO</code> ist derzeit nicht aktiv. Alle Inhalte werden automatisch über den integrierten Fallback-Speicher angezeigt. Für die visuelle Bearbeitung aller Tabs &amp; Repeater aktivieren Sie bitte <strong>ACF PRO</strong>.</p>
+			</div>
+		<?php endif; ?>
 		<div class="lh-admin-header">
 			<div>
 				<h1>Lingo House — Seeder &amp; Datenbank-Initialisierung</h1>

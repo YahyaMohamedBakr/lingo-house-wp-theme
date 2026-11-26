@@ -52,6 +52,10 @@ class LingoHouse_Seeder {
 		update_option( 'blogname', 'Lingo House' );
 		update_option( 'blogdescription', 'Premium Nearshore Customer Experience Hub' );
 		update_option( 'lingohouse_seeded_v1', '1' );
+		update_option( 'lingohouse_seeded_v2', '1' );
+		if ( function_exists( 'acf_is_pro' ) && acf_is_pro() ) {
+			update_option( 'lingohouse_seeded_pro_v2', '1' );
+		}
 
 		return array(
 			'success' => true,
@@ -508,7 +512,7 @@ HTML,
 	}
 
 	/**
-	 * Safely update an ACF field only when empty or forced.
+	 * Safely update a field (both ACF PRO when available AND normalized fallback storage).
 	 *
 	 * @param string     $field_key ACF field key.
 	 * @param mixed      $value     Value to set.
@@ -516,12 +520,32 @@ HTML,
 	 * @param bool       $force     Overwrite existing value.
 	 */
 	private static function set_field_if_needed( $field_key, $value, $target, $force = false ) {
-		if ( ! $force ) {
-			$current = get_field( $field_key, $target, false );
-			if ( null !== $current && '' !== $current && false !== $current && ( ! is_array( $current ) || ! empty( $current ) ) ) {
-				return;
+		$field_name  = lh_field_key_to_name( $field_key );
+		$clean_value = lh_normalize_fallback_value( $value );
+		$is_option   = in_array( $target, array( 'option', 'options', LINGOHOUSE_OPTIONS_ID ), true );
+
+		// 1. Always keep clean fallback storage populated so site never breaks without ACF PRO
+		if ( $is_option ) {
+			$cur_fb = get_option( 'lh_fallback_opt_' . $field_name, '' );
+			if ( $force || '' === $cur_fb || null === $cur_fb || false === $cur_fb || ( is_array( $cur_fb ) && empty( $cur_fb ) ) ) {
+				update_option( 'lh_fallback_opt_' . $field_name, $clean_value, false );
+			}
+		} else {
+			$cur_fb = get_post_meta( (int) $target, '_lh_fallback_' . $field_name, true );
+			if ( $force || '' === $cur_fb || null === $cur_fb || false === $cur_fb || ( is_array( $cur_fb ) && empty( $cur_fb ) ) ) {
+				update_post_meta( (int) $target, '_lh_fallback_' . $field_name, $clean_value );
 			}
 		}
-		update_field( $field_key, $value, $target );
+
+		// 2. When ACF PRO is active, persist natively via ACF field key (supports Tabs & Repeaters)
+		if ( function_exists( 'acf_is_pro' ) && acf_is_pro() && function_exists( 'update_field' ) ) {
+			if ( ! $force ) {
+				$current = get_field( $field_key, $target, false );
+				if ( null !== $current && '' !== $current && false !== $current && ( ! is_array( $current ) || ! empty( $current ) ) ) {
+					return;
+				}
+			}
+			update_field( $field_key, $value, $target );
+		}
 	}
 }
