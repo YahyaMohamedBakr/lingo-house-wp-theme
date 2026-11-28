@@ -41,13 +41,11 @@ function lingohouse_enqueue_assets() {
 		lingohouse_asset_version( 'assets/css/main.css' )
 	);
 
-	// Dequeue unused WordPress block library CSS on custom classic templates for clean Core Web Vitals.
-	if ( is_front_page() || is_page_template( 'page-templates/page-legal.php' ) ) {
-		wp_dequeue_style( 'wp-block-library' );
-		wp_dequeue_style( 'wp-block-library-theme' );
-		wp_dequeue_style( 'global-styles' );
-		wp_dequeue_style( 'classic-theme-styles' );
-	}
+	// Dequeue unused core block CSS on custom templates for clean performance.
+	wp_dequeue_style( 'wp-block-library' );
+	wp_dequeue_style( 'wp-block-library-theme' );
+	wp_dequeue_style( 'global-styles' );
+	wp_dequeue_style( 'classic-theme-styles' );
 
 	wp_enqueue_script(
 		'lingohouse-main',
@@ -60,27 +58,34 @@ function lingohouse_enqueue_assets() {
 		)
 	);
 
-	$front_id      = (int) get_option( 'page_on_front' );
-	$cal_url       = lh_option( 'booking_calendly_url', '' );
-	$cal_embed     = lh_option( 'booking_custom_embed', '' );
-	$consent_label = lh_option( 'booking_gate_btn_label', 'Terminkalender DSGVO-konform laden' );
+	$front_id  = (int) get_option( 'page_on_front' );
+	$cal_url   = lh_option( 'booking_calendly_url', '' );
+	$cal_embed = lh_option( 'booking_custom_embed', '' );
+
+	$calc_config = array(
+		'enabled'          => (bool) lh_field( 'calc_enable_interactive', true, $front_id ),
+		'minutesPerTicket' => max( 1, (float) lh_field( 'calc_minutes_per_ticket', 8, $front_id ) ),
+		'hoursPerFte'      => max( 1, (float) lh_field( 'calc_hours_per_fte', 160, $front_id ) ),
+		'hourlyRate'       => max( 1, (float) lh_field( 'calc_hourly_rate_eur', 22, $front_id ) ),
+		'currency'         => lh_field( 'calc_currency_symbol', '€', $front_id ),
+		'ticketsUnit'      => lh_field( 'calc_tickets_unit', 'Tickets', $front_id ),
+		'hoursUnit'        => lh_field( 'calc_hours_unit', 'Std.', $front_id ),
+		'fteUnit'          => lh_field( 'calc_fte_unit', 'FTE', $front_id ),
+	);
 
 	$config = array(
-		'ajaxUrl'       => admin_url( 'admin-ajax.php' ),
-		'restUrl'       => esc_url_raw( rest_url( 'lingohouse/v1/leads' ) ),
-		'nonce'         => wp_create_nonce( 'lingohouse_lead_nonce' ),
-		'calendlyUrl'   => esc_url_raw( $cal_url ),
-		'hasEmbedHtml'  => ! empty( $cal_embed ),
-		'gateBtnLabel'  => $consent_label,
-		'i18n'          => array(
-			'emailRequired'   => lh_option( 'msg_error_email', 'Bitte geben Sie eine gültige geschäftliche E-Mail-Adresse ein.' ),
-			'fieldsRequired'  => lh_option( 'msg_error_fields', 'Bitte füllen Sie alle Pflichtfelder aus und bestätigen Sie die Datenschutzerklärung.' ),
-			'sending'         => lh_option( 'msg_sending', 'Wird gesendet …' ),
-			'networkError'    => lh_option( 'msg_error_network', 'Verbindungsfehler. Bitte versuchen Sie es erneut.' ),
-			'heroSaved'       => lh_option( 'msg_hero_success', 'Ihre Anfrage wurde vorgemerkt. Konfigurieren Sie jetzt Ihr Team:' ),
-			'bookingSaved'    => lh_option( 'msg_booking_success', 'Vielen Dank! Ihre Terminanfrage wurde erfolgreich übermittelt. Wir melden uns kurzfristig bei Ihnen.' ),
-			'fteSingular'     => lh_field( 'roi_unit_singular', 'Agent', $front_id ),
-			'ftePlural'       => lh_field( 'roi_unit_plural', 'Agenten', $front_id ),
+		'ajaxUrl'      => admin_url( 'admin-ajax.php' ),
+		'restUrl'      => esc_url_raw( rest_url( 'lingohouse/v1/leads' ) ),
+		'nonce'        => wp_create_nonce( 'lingohouse_lead_nonce' ),
+		'calendlyUrl'  => esc_url_raw( $cal_url ),
+		'hasEmbedHtml' => ! empty( $cal_embed ),
+		'calc'         => $calc_config,
+		'i18n'         => array(
+			'fieldsRequired' => lh_option( 'msg_error_fields', '' ),
+			'emailRequired'  => lh_option( 'msg_error_email', '' ),
+			'sending'        => lh_option( 'msg_sending', '' ),
+			'networkError'   => lh_option( 'msg_error_network', '' ),
+			'bookingSaved'   => lh_option( 'msg_booking_success', '' ),
 		),
 	);
 
@@ -95,15 +100,9 @@ add_action( 'wp_enqueue_scripts', 'lingohouse_enqueue_assets' );
 /**
  * Enqueue lightweight admin styles on theme settings & leads screens only.
  */
-function lingohouse_admin_assets( $hook ) {
+add_action( 'admin_enqueue_scripts', function () {
 	$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
-	$is_lh_screen = false;
-
 	if ( $screen && ( 'lh_lead' === $screen->post_type || false !== strpos( (string) $screen->id, 'lingohouse' ) ) ) {
-		$is_lh_screen = true;
-	}
-
-	if ( $is_lh_screen ) {
 		wp_enqueue_style(
 			'lingohouse-admin',
 			get_theme_file_uri( 'assets/css/admin.css' ),
@@ -111,5 +110,4 @@ function lingohouse_admin_assets( $hook ) {
 			lingohouse_asset_version( 'assets/css/admin.css' )
 		);
 	}
-}
-add_action( 'admin_enqueue_scripts', 'lingohouse_admin_assets' );
+} );

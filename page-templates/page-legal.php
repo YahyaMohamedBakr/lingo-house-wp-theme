@@ -11,25 +11,25 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 get_header();
 
-$badge   = lh_field( 'legal_page_badge', 'Rechtliche Hinweise' );
-$updated = lh_field( 'legal_last_updated', '' );
+$badge   = lh_field( 'legal_page_badge' );
+$updated = lh_field( 'legal_last_updated' );
 ?>
-<section class="legal-hero">
+<section class="page-hero section--white">
 	<div class="container container--narrow">
 		<?php if ( $badge ) : ?>
-			<span class="badge-pill badge-pill--light"><?php echo esc_html( $badge ); ?></span>
+			<p style="font-weight: 700; color: var(--blue); margin-bottom: 0.45rem;"><?php echo esc_html( $badge ); ?></p>
 		<?php endif; ?>
-		<h1 class="legal-title"><?php the_title(); ?></h1>
+		<h1 class="page-title"><?php the_title(); ?></h1>
 		<?php if ( $updated ) : ?>
 			<p class="legal-updated"><?php echo esc_html( $updated ); ?></p>
 		<?php endif; ?>
 	</div>
 </section>
 
-<section class="section section--white">
+<section class="section section--surface">
 	<div class="container container--narrow">
 		<?php while ( have_posts() ) : the_post(); ?>
-			<article <?php post_class( 'legal-content' ); ?>>
+			<article <?php post_class( 'legal-content card card--white' ); ?>>
 				<?php the_content(); ?>
 			</article>
 		<?php endwhile; ?>

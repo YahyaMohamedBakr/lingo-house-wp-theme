@@ -1,6 +1,6 @@
 <?php
 /**
- * Secure Lead Capture Handler (AJAX + REST API)
+ * Secure 9-Field Consultation Lead Handler (AJAX + REST API)
  *
  * @package LingoHouse
  */
@@ -10,13 +10,13 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Shared validation, rate limiting, persistence, and mail dispatch for lead forms.
+ * Shared validation, rate limiting, persistence, and mail dispatch for the 9-field booking form.
  *
  * @param array $raw Raw input parameters (already unslashed).
  * @return array|WP_Error
  */
 function lingohouse_process_lead_submission( $raw ) {
-	// 1. Honeypot anti-spam check (no external reCAPTCHA tracking!)
+	// 1. Honeypot anti-spam check
 	if ( ! empty( $raw['website_url'] ) ) {
 		return new WP_Error( 'spam_detected', lh_option( 'msg_error_fields', 'Ungültige Anfrage.' ), array( 'status' => 400 ) );
 	}
@@ -31,46 +31,38 @@ function lingohouse_process_lead_submission( $raw ) {
 	}
 	set_transient( $rate_key, $attempts + 1, 10 * MINUTE_IN_SECONDS );
 
-	// 3. Normalize inputs
-	$source   = isset( $raw['source'] ) ? sanitize_key( $raw['source'] ) : 'booking_form';
-	if ( ! in_array( $source, array( 'hero_email', 'booking_form' ), true ) ) {
-		$source = 'booking_form';
+	// 3. Normalize 9 ordered fields
+	$name         = isset( $raw['name'] ) ? sanitize_text_field( $raw['name'] ) : '';
+	$company      = isset( $raw['company'] ) ? sanitize_text_field( $raw['company'] ) : '';
+	$branch       = isset( $raw['branch'] ) ? sanitize_text_field( $raw['branch'] ) : '';
+	$tickets      = isset( $raw['tickets'] ) ? sanitize_text_field( $raw['tickets'] ) : '';
+	$languages    = isset( $raw['languages'] ) ? sanitize_text_field( $raw['languages'] ) : '';
+	$channels     = isset( $raw['channels'] ) ? sanitize_text_field( $raw['channels'] ) : '';
+	$helpdesk     = isset( $raw['helpdesk'] ) ? sanitize_text_field( $raw['helpdesk'] ) : '';
+	$email        = isset( $raw['email'] ) ? sanitize_email( $raw['email'] ) : '';
+	$phone        = isset( $raw['phone'] ) ? sanitize_text_field( $raw['phone'] ) : '';
+	$calc_context = isset( $raw['calc_context'] ) ? sanitize_text_field( $raw['calc_context'] ) : '';
+	$consent      = ! empty( $raw['privacy_consent'] );
+
+	// 4. Semantic validation (E-Mail* & privacy consent mandatory; require basic identity/company if provided or check email + consent)
+	if ( ! is_email( $email ) ) {
+		return new WP_Error(
+			'invalid_email',
+			lh_option( 'msg_error_email', 'Bitte geben Sie eine gültige E-Mail-Adresse ein.' ),
+			array( 'status' => 422 )
+		);
 	}
 
-	$email    = isset( $raw['email'] ) ? sanitize_email( $raw['email'] ) : '';
-	$name     = isset( $raw['name'] ) ? sanitize_text_field( $raw['name'] ) : '';
-	$company  = isset( $raw['company'] ) ? sanitize_text_field( $raw['company'] ) : '';
-	$contact  = isset( $raw['contact'] ) ? sanitize_text_field( $raw['contact'] ) : '';
-	$roi_ftes = isset( $raw['roi_ftes'] ) ? absint( $raw['roi_ftes'] ) : 0;
-	$roi_mode = isset( $raw['roi_mode'] ) ? sanitize_text_field( $raw['roi_mode'] ) : '';
-	$consent  = ! empty( $raw['privacy_consent'] );
-
-	if ( $roi_ftes > 100 ) {
-		$roi_ftes = 100;
+	if ( empty( $name ) || empty( $company ) || ! $consent ) {
+		return new WP_Error(
+			'missing_fields',
+			lh_option( 'msg_error_fields', 'Bitte füllen Sie die Pflichtfelder aus und bestätigen Sie die Datenschutzerklärung.' ),
+			array( 'status' => 422 )
+		);
 	}
 
-	// 4. Semantic validation per form type
-	if ( 'hero_email' === $source ) {
-		if ( ! is_email( $email ) ) {
-			return new WP_Error(
-				'invalid_email',
-				lh_option( 'msg_error_email', 'Bitte geben Sie eine gültige geschäftliche E-Mail-Adresse ein.' ),
-				array( 'status' => 422 )
-			);
-		}
-		$post_title = 'Hero Lead: ' . $email;
-		$consent_ts = 'Vormerkung über Hero-Formular (' . current_time( 'mysql' ) . ')';
-	} else {
-		if ( empty( $name ) || empty( $company ) || empty( $contact ) || ! $consent ) {
-			return new WP_Error(
-				'missing_fields',
-				lh_option( 'msg_error_fields', 'Bitte füllen Sie alle Pflichtfelder aus und bestätigen Sie die Datenschutzerklärung.' ),
-				array( 'status' => 422 )
-			);
-		}
-		$post_title = $company . ' — ' . $name;
-		$consent_ts = 'Zustimmung erteilt am ' . current_time( 'mysql' );
-	}
+	$post_title = $company . ' — ' . $name;
+	$consent_ts = 'Zustimmung erteilt am ' . current_time( 'mysql' );
 
 	// 5. Persist in WordPress CPT
 	$lead_id = wp_insert_post( array(
@@ -84,44 +76,38 @@ function lingohouse_process_lead_submission( $raw ) {
 	}
 
 	update_post_meta( $lead_id, '_lh_status', 'new' );
-	update_post_meta( $lead_id, '_lh_source', $source );
-	update_post_meta( $lead_id, '_lh_email', $email );
 	update_post_meta( $lead_id, '_lh_name', $name );
 	update_post_meta( $lead_id, '_lh_company', $company );
-	update_post_meta( $lead_id, '_lh_contact', $contact );
-	update_post_meta( $lead_id, '_lh_roi_ftes', $roi_ftes ? (string) $roi_ftes : '' );
-	update_post_meta( $lead_id, '_lh_roi_mode', $roi_mode );
+	update_post_meta( $lead_id, '_lh_branch', $branch );
+	update_post_meta( $lead_id, '_lh_tickets', $tickets );
+	update_post_meta( $lead_id, '_lh_languages', $languages );
+	update_post_meta( $lead_id, '_lh_channels', $channels );
+	update_post_meta( $lead_id, '_lh_helpdesk', $helpdesk );
+	update_post_meta( $lead_id, '_lh_email', $email );
+	update_post_meta( $lead_id, '_lh_phone', $phone );
+	update_post_meta( $lead_id, '_lh_calc_context', $calc_context );
 	update_post_meta( $lead_id, '_lh_consent_time', $consent_ts );
 	update_post_meta( $lead_id, '_lh_ip_hash', $ip_hash );
 
-	// 6. Send notification email (non-blocking fallback if local server lacks SMTP)
+	// 6. Send notification email
 	$recipient = lh_option( 'lead_recipient_email', get_option( 'admin_email' ) );
-	$subject   = ( 'hero_email' === $source )
-		? '[Lingo House] Neue E-Mail-Vormerkung (Hero): ' . $email
-		: '[Lingo House] Neue Terminanfrage: ' . $company . ' (' . $name . ')';
+	$subject   = '[Lingo House] Neue Erstgespräch-Anfrage: ' . $company . ' (' . $name . ')';
 
 	$lines = array(
-		'Neue Anfrage über die Lingo House Website:',
+		'Neue Anfrage über „Erstgespräch buchen“:',
 		'----------------------------------------',
-		'Quelle: ' . ( 'hero_email' === $source ? 'Hero E-Mail CTA' : 'Terminbuchung Formular-Alternative' ),
+		'1. Name: ' . $name,
+		'2. Unternehmen: ' . $company,
+		'3. Branche: ' . ( $branch ? $branch : '—' ),
+		'4. Tickets pro Monat (ca.): ' . ( $tickets ? $tickets : '—' ),
+		'5. Gewünschte Sprachen: ' . ( $languages ? $languages : '—' ),
+		'6. Kanäle: ' . ( $channels ? $channels : '—' ),
+		'7. Helpdesk-System: ' . ( $helpdesk ? $helpdesk : '—' ),
+		'8. E-Mail: ' . $email,
+		'9. Telefon: ' . ( $phone ? $phone : '—' ),
 	);
-	if ( $name ) {
-		$lines[] = 'Name: ' . $name;
-	}
-	if ( $company ) {
-		$lines[] = 'Unternehmen: ' . $company;
-	}
-	if ( $contact ) {
-		$lines[] = 'Telefon / E-Mail: ' . $contact;
-	}
-	if ( $email ) {
-		$lines[] = 'E-Mail: ' . $email;
-	}
-	if ( $roi_ftes ) {
-		$lines[] = 'ROI-Rechner FTEs: ' . $roi_ftes;
-	}
-	if ( $roi_mode ) {
-		$lines[] = 'ROI-Rechner Betriebszeit: ' . $roi_mode;
+	if ( $calc_context ) {
+		$lines[] = 'Rechner-Kontext: ' . $calc_context;
 	}
 	$lines[] = 'Eingegangen am: ' . current_time( 'mysql' );
 
@@ -131,14 +117,9 @@ function lingohouse_process_lead_submission( $raw ) {
 	}
 	update_post_meta( $lead_id, '_lh_mail_sent', $sent ? '1' : '0' );
 
-	$message = ( 'hero_email' === $source )
-		? lh_option( 'msg_hero_success', 'Ihre E-Mail wurde vorgemerkt. Berechnen Sie jetzt Ihr Einsparpotenzial:' )
-		: lh_option( 'msg_booking_success', 'Vielen Dank! Ihre Terminanfrage wurde erfolgreich übermittelt.' );
-
 	return array(
 		'lead_id' => $lead_id,
-		'source'  => $source,
-		'message' => $message,
+		'message' => lh_option( 'msg_booking_success', 'Vielen Dank! Ihre Anfrage wurde erfolgreich übermittelt.' ),
 	);
 }
 

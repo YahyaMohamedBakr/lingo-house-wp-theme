@@ -1,6 +1,6 @@
 <?php
 /**
- * Header Navigation Template Part
+ * Fixed Header Navigation (Max 5 Items + Single Persistent CTA Button on Desktop & Mobile)
  *
  * @package LingoHouse
  */
@@ -9,14 +9,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-$cta_text   = lh_option( 'header_cta_text', '' );
-$cta_url    = lh_safe_url( lh_option( 'header_cta_url', '#termin' ), '#termin' );
+$cta_text   = lh_option( 'header_cta_text', 'Erstgespräch buchen' );
+$cta_url    = lh_safe_url( lh_option( 'header_cta_url', lh_page_url( 'erstgespraech-buchen' ) ), lh_page_url( 'erstgespraech-buchen' ) );
 $menu_label = lh_option( 'header_mobile_menu_label', 'Menü' );
-
-// Resolve anchor URLs cleanly on inner legal pages back to Front Page
-if ( ! is_front_page() && 0 === strpos( $cta_url, '#' ) ) {
-	$cta_url = home_url( '/' ) . $cta_url;
-}
 ?>
 <header id="masthead" class="site-header">
 	<div class="container header-inner">
@@ -42,7 +37,7 @@ if ( ! is_front_page() && 0 === strpos( $cta_url, '#' ) ) {
 
 		<div class="header-actions">
 			<?php if ( $cta_text ) : ?>
-				<a href="<?php echo esc_url( $cta_url ); ?>" class="btn btn--primary btn--sm header-cta">
+				<a href="<?php echo esc_url( $cta_url ); ?>" class="btn btn--primary header-cta">
 					<?php echo esc_html( $cta_text ); ?>
 				</a>
 			<?php endif; ?>
@@ -64,7 +59,7 @@ if ( ! is_front_page() && 0 === strpos( $cta_url, '#' ) ) {
 
 	<?php if ( has_nav_menu( 'primary' ) ) : ?>
 		<div id="lh-mobile-drawer" class="mobile-drawer" hidden>
-			<div class="container mobile-drawer-inner">
+			<div class="container">
 				<?php
 				wp_nav_menu( array(
 					'theme_location'       => 'primary',
@@ -77,11 +72,6 @@ if ( ! is_front_page() && 0 === strpos( $cta_url, '#' ) ) {
 					'depth'                => 1,
 				) );
 				?>
-				<?php if ( $cta_text ) : ?>
-					<a href="<?php echo esc_url( $cta_url ); ?>" class="btn btn--primary btn--block mobile-drawer-cta">
-						<?php echo esc_html( $cta_text ); ?>
-					</a>
-				<?php endif; ?>
 			</div>
 		</div>
 	<?php endif; ?>

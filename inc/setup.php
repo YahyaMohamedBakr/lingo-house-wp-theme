@@ -10,7 +10,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Register core theme supports, translation domain, image sizes, and nav menus.
+ * Register core theme supports, translation domain, and navigation menus (max 5 primary items).
  */
 function lingohouse_setup() {
 	load_theme_textdomain( 'lingohouse', get_template_directory() . '/languages' );
@@ -19,7 +19,7 @@ function lingohouse_setup() {
 	add_theme_support( 'post-thumbnails' );
 	add_theme_support( 'custom-logo', array(
 		'height'      => 56,
-		'width'       => 220,
+		'width'       => 320,
 		'flex-height' => true,
 		'flex-width'  => true,
 	) );
@@ -32,8 +32,8 @@ function lingohouse_setup() {
 	) );
 
 	register_nav_menus( array(
-		'primary'      => __( 'Hauptmenü (Header)', 'lingohouse' ),
-		'footer_legal' => __( 'Rechtliches (Footer)', 'lingohouse' ),
+		'primary'      => __( 'Hauptmenü (Header, max. 5 Punkte)', 'lingohouse' ),
+		'footer_legal' => __( 'Footer-Links (Rechtliches & Kontakt)', 'lingohouse' ),
 	) );
 }
 add_action( 'after_setup_theme', 'lingohouse_setup' );
@@ -61,32 +61,30 @@ add_filter( 'emoji_svg_url', '__return_false' );
 add_filter( 'xmlrpc_enabled', '__return_false' );
 
 /**
- * Strip external s.w.org DNS prefetch so zero third-party requests occur.
+ * Strip external DNS prefetch hints so zero third-party requests occur.
  */
-function lingohouse_remove_external_hints( $urls, $relation_type ) {
+add_filter( 'wp_resource_hints', function ( $urls, $relation_type ) {
 	if ( 'dns-prefetch' === $relation_type || 'preconnect' === $relation_type ) {
 		return array();
 	}
 	return $urls;
-}
-add_filter( 'wp_resource_hints', 'lingohouse_remove_external_hints', 10, 2 );
+}, 10, 2 );
 
 /**
  * Hide user enumeration REST endpoints for unauthenticated visitors.
  */
-function lingohouse_restrict_rest_users( $endpoints ) {
+add_filter( 'rest_endpoints', function ( $endpoints ) {
 	if ( ! is_user_logged_in() ) {
 		unset( $endpoints['/wp/v2/users'] );
 		unset( $endpoints['/wp/v2/users/(?P<id>[\d]+)'] );
 	}
 	return $endpoints;
-}
-add_filter( 'rest_endpoints', 'lingohouse_restrict_rest_users' );
+} );
 
 /**
- * Output local font preloads and DSGVO-clean SEO + Schema.org metadata.
+ * Output local font preloads, favicon, and DSGVO-clean SEO + Schema.org metadata.
  */
-function lingohouse_head_meta_and_schema() {
+add_action( 'wp_head', function () {
 	$latin_font_url = get_theme_file_uri( 'assets/fonts/plus-jakarta-sans-latin-wght-normal.woff2' );
 	echo '<link rel="preload" href="' . esc_url( $latin_font_url ) . '" as="font" type="font/woff2" crossorigin="anonymous">' . "\n";
 
@@ -112,7 +110,7 @@ function lingohouse_head_meta_and_schema() {
 	if ( is_front_page() ) {
 		$company_name = lh_option( 'legal_company_name', get_bloginfo( 'name' ) );
 		$company_desc = lh_option( 'footer_company_tagline', '' );
-		$contact_mail = lh_option( 'contact_email', get_option( 'admin_email' ) );
+		$contact_mail = lh_option( 'contact_email', '' );
 
 		$schema = array(
 			'@context'    => 'https://schema.org',
@@ -125,11 +123,10 @@ function lingohouse_head_meta_and_schema() {
 		);
 		echo '<script type="application/ld+json">' . wp_json_encode( $schema, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES ) . '</script>' . "\n";
 	}
-}
-add_action( 'wp_head', 'lingohouse_head_meta_and_schema', 5 );
+}, 5 );
 
 /**
- * Configure ACF Local JSON save & load paths inside this theme.
+ * Configure ACF Local JSON paths inside this theme.
  */
 add_filter( 'acf/settings/save_json', function () {
 	return LINGOHOUSE_DIR . '/acf-json';

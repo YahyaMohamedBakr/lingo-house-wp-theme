@@ -131,14 +131,14 @@ function lingohouse_render_seeder_admin_page() {
 			<h2>Datenbank-Synchronisation</h2>
 			<p>
 				<strong>Sicherer Sync:</strong> Ergänzt nur fehlende Seiten, Menüs oder leere Felder – bestehende Anpassungen bleiben erhalten.<br>
-				<strong>Vollständiger Reset:</strong> Setzt alle Texte und Standardeinstellungen auf den exakten Stand von <code>new-site.md</code> zurück.
+				<strong>Vollständiger Reset:</strong> Setzt alle Seiten, Menüs, Rechner-Variablen und Standardinhalte gemäß Spezifikation zurück.
 			</p>
 			<form method="post" class="lh-admin-actions">
 				<?php wp_nonce_field( 'lingohouse_seeder_verify' ); ?>
 				<button type="submit" name="lingohouse_seeder_action" value="sync" class="button button-primary button-large">
 					Sicher synchronisieren (Fehlende Felder ergänzen)
 				</button>
-				<button type="submit" name="lingohouse_seeder_action" value="reset" class="button button-secondary button-large" onclick="return confirm('Alle Startseiten-Texte und Theme-Optionen auf die Standardwerte aus new-site.md zurücksetzen?');">
+				<button type="submit" name="lingohouse_seeder_action" value="reset" class="button button-secondary button-large" onclick="return confirm('Alle Inhalte, Seiten und Theme-Optionen auf die Standardwerte zurücksetzen?');">
 					Standardwerte vollständig wiederherstellen
 				</button>
 			</form>

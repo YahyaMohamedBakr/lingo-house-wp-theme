@@ -1,6 +1,6 @@
 <?php
 /**
- * Footer Template Part
+ * Footer Template Part (Impressum, Datenschutz, Cookie-Richtlinie, Kontakt on every page)
  *
  * @package LingoHouse
  */
@@ -30,7 +30,7 @@ $copyright = lh_option( 'footer_copyright', '' );
 					'theme_location'       => 'footer_legal',
 					'container'            => 'nav',
 					'container_class'      => 'footer-legal-nav',
-					'container_aria_label' => __( 'Rechtliche Informationen', 'lingohouse' ),
+					'container_aria_label' => __( 'Rechtliches und Kontakt', 'lingohouse' ),
 					'menu_id'              => 'footer-legal-menu',
 					'menu_class'           => 'footer-legal-list',
 					'fallback_cb'          => false,

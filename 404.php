@@ -11,12 +11,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 get_header();
 ?>
-<section class="section section--light">
+<section class="section section--white">
 	<div class="container container--narrow" style="text-align:center; padding-block: 4rem;">
-		<span class="badge-pill">404</span>
-		<h1 class="section-heading" style="margin-top: 1rem;">
-			<?php esc_html_e( 'Seite nicht gefunden', 'lingohouse' ); ?>
-		</h1>
+		<h1 class="section-heading">404 – <?php esc_html_e( 'Seite nicht gefunden', 'lingohouse' ); ?></h1>
 		<p class="section-lead" style="margin-inline: auto; margin-bottom: 2rem;">
 			<?php esc_html_e( 'Die angeforderte Seite existiert leider nicht oder wurde verschoben.', 'lingohouse' ); ?>
 		</p>

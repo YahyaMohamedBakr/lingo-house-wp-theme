@@ -1,6 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 156 36" width="156" height="36" role="img" aria-label="Zendesk">
-  <g fill="currentColor">
-    <path d="M12 10v16L3 10h9zm0 16c0-4.4 3.6-8 8-8s8 3.6 8 8H12zm8-16c-4.4 0-8-3.6-8-8h16c0 4.4-3.6 8-8 8zm8 0v16l9-16h-9z" transform="translate(2 4) scale(0.72)"/>
-    <text x="38" y="24" font-family="'Plus Jakarta Sans', system-ui, sans-serif" font-size="16" font-weight="700" letter-spacing="-0.02em">Zendesk</text>
-  </g>
-</svg>
